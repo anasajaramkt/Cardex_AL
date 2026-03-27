@@ -1,0 +1,255 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{max-width:640px;margin:0 auto;padding:1.5rem 1rem;font-family:var(--font-sans)}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+.title{font-size:17px;font-weight:500;color:var(--color-text-primary)}
+.subtitle{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.nationality-toggle{display:flex;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);overflow:hidden;margin-bottom:1.5rem}
+.nat-btn{flex:1;padding:9px;font-size:13px;background:var(--color-background-primary);color:var(--color-text-secondary);border:none;cursor:pointer;transition:background 0.15s}
+.nat-btn.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500}
+.section{margin-bottom:1.5rem}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;padding-bottom:6px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.grid1{margin-bottom:10px}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:12px;color:var(--color-text-secondary)}
+.field label .req{color:#E24B4A;margin-left:1px}
+.field input,.field select{font-size:14px;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);width:100%}
+.field input:focus,.field select:focus{outline:none;border-color:#378ADD}
+.foreign-only{display:none}
+.pt-only{display:block}
+.note{font-size:12px;color:var(--color-text-secondary);background:var(--color-background-secondary);padding:8px 12px;border-radius:var(--border-radius-md);margin-bottom:1.5rem;line-height:1.5}
+.note strong{font-weight:500;color:var(--color-text-primary)}
+.sig-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.sig-area{position:relative;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);height:90px;overflow:hidden;cursor:crosshair;background:var(--color-background-primary)}
+.sig-canvas{position:absolute;inset:0;width:100%;height:100%}
+.sig-ph{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12px;color:var(--color-text-secondary);pointer-events:none;white-space:nowrap}
+.sig-clear{position:absolute;top:6px;right:8px;font-size:11px;color:var(--color-text-secondary);background:none;border:none;cursor:pointer;z-index:2}
+.declaration{font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:1rem;padding:10px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border-left:2px solid var(--color-border-secondary)}
+.check-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px}
+.check-row input[type=checkbox]{margin-top:2px;flex-shrink:0}
+.check-row label{font-size:13px;color:var(--color-text-primary);line-height:1.5}
+.btn-submit{width:100%;padding:11px;font-size:14px;font-weight:500;background:var(--color-text-primary);color:var(--color-background-primary);border:none;border-radius:var(--border-radius-md);cursor:pointer;margin-top:0.5rem}
+.btn-submit:active{opacity:0.85}
+.success{text-align:center;padding:2.5rem 1rem}
+.success-mark{font-size:36px;margin-bottom:1rem}
+.success-title{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px}
+.success-body{font-size:13px;color:var(--color-text-secondary);line-height:1.7}
+.btn-new{margin-top:1.5rem;padding:10px 2rem;font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer}
+@media(max-width:460px){.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="title">Ficha de identificação</div>
+      <div class="subtitle">Cardex de hóspede — AL</div>
+    </div>
+    <div style="font-size:11px;color:var(--color-text-secondary);text-align:right">Data de registo<br><span id="today-date" style="font-weight:500;color:var(--color-text-primary)"></span></div>
+  </div>
+
+  <div id="form-body">
+    <div class="nationality-toggle">
+      <button class="nat-btn active" id="btn-pt" onclick="setNat('pt')">Cidadão português</button>
+      <button class="nat-btn" id="btn-eu" onclick="setNat('eu')">Cidadão UE / EEE</button>
+      <button class="nat-btn" id="btn-ext" onclick="setNat('ext')">Extracomunitário</button>
+    </div>
+
+    <div class="note" id="nat-note">
+      <strong>Português:</strong> registo simplificado — n.º de CC ou BI. Não é obrigatório boletim SIBA.
+    </div>
+
+    <!-- Identificação pessoal -->
+    <div class="section">
+      <div class="section-label">Identificação pessoal</div>
+      <div class="grid2">
+        <div class="field"><label>Apelido <span class="req">*</span></label><input type="text" id="apelido" placeholder="Sobrenome(s)"></div>
+        <div class="field"><label>Nome próprio <span class="req">*</span></label><input type="text" id="nome" placeholder="Primeiro nome"></div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>Data de nascimento <span class="req">*</span></label><input type="date" id="dnasc"></div>
+        <div class="field"><label>Sexo <span class="req">*</span></label>
+          <select id="sexo"><option value="">—</option><option>Feminino</option><option>Masculino</option><option>Não indicado</option></select>
+        </div>
+        <div class="field"><label>Nacionalidade <span class="req">*</span></label><input type="text" id="nacionalidade" placeholder="ex. Portuguesa"></div>
+      </div>
+    </div>
+
+    <!-- Documento de identidade -->
+    <div class="section">
+      <div class="section-label">Documento de identidade</div>
+      <div class="grid2 pt-only" id="blk-pt-doc">
+        <div class="field"><label>Tipo de documento <span class="req">*</span></label>
+          <select id="tipo-doc-pt"><option value="">—</option><option>Cartão de Cidadão</option><option>Bilhete de Identidade</option><option>Passaporte português</option></select>
+        </div>
+        <div class="field"><label>N.º documento <span class="req">*</span></label><input type="text" id="ndoc-pt" placeholder="ex. 12345678 4ZY0"></div>
+      </div>
+      <div class="foreign-only" id="blk-foreign-doc">
+        <div class="grid2">
+          <div class="field"><label>Tipo de documento <span class="req">*</span></label>
+            <select id="tipo-doc-ext"><option value="">—</option><option>Passaporte</option><option>Bilhete de Identidade nacional</option><option>Título de residência</option><option>Outro</option></select>
+          </div>
+          <div class="field"><label>N.º documento <span class="req">*</span></label><input type="text" id="ndoc-ext" placeholder="ex. AA1234567"></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label>País emissor <span class="req">*</span></label><input type="text" id="pais-emissor" placeholder="ex. França"></div>
+          <div class="field"><label>Data de emissão</label><input type="date" id="data-emissao"></div>
+          <div class="field"><label>Data de validade <span class="req">*</span></label><input type="date" id="data-validade"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Residência -->
+    <div class="section">
+      <div class="section-label">Morada de residência habitual</div>
+      <div class="grid1">
+        <div class="field"><label>Morada <span class="req">*</span></label><input type="text" id="morada" placeholder="Rua / Av. / Largo, n.º"></div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>Localidade <span class="req">*</span></label><input type="text" id="localidade" placeholder="Cidade"></div>
+        <div class="field pt-only" id="blk-cp"><label>Código-postal</label><input type="text" id="cp" placeholder="0000-000"></div>
+        <div class="field"><label>País <span class="req">*</span></label><input type="text" id="pais-res" placeholder="ex. Portugal"></div>
+      </div>
+    </div>
+
+    <!-- Contacto -->
+    <div class="section">
+      <div class="section-label">Contacto</div>
+      <div class="grid2">
+        <div class="field"><label>E-mail</label><input type="email" id="email" placeholder="nome@email.com"></div>
+        <div class="field"><label>Telemóvel</label><input type="tel" id="telemovel" placeholder="+351 912 345 678"></div>
+      </div>
+    </div>
+
+    <!-- Estadia -->
+    <div class="section">
+      <div class="section-label">Estadia</div>
+      <div class="grid3">
+        <div class="field"><label>Check-in <span class="req">*</span></label><input type="date" id="checkin"></div>
+        <div class="field"><label>Check-out <span class="req">*</span></label><input type="date" id="checkout"></div>
+        <div class="field"><label>N.º de noites</label><input type="text" id="nnoites" readonly placeholder="—" style="background:var(--color-background-secondary)"></div>
+      </div>
+    </div>
+
+    <!-- Assinatura & declaração -->
+    <div class="section">
+      <div class="section-label">Declaração e assinatura</div>
+      <div class="declaration">
+        O(A) abaixo assinado(a) declara, sob compromisso de honra, que os dados acima fornecidos são verdadeiros e correspondem ao documento de identificação apresentado, autorizando o seu tratamento para os fins legalmente previstos, incluindo a eventual comunicação à AIMA/SIBA.
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="ck-decl">
+        <label for="ck-decl">Confirmo que li e aceito a declaração acima. <span style="color:#E24B4A">*</span></label>
+      </div>
+      <div class="sig-label">Assinatura <span style="color:#E24B4A">*</span></div>
+      <div class="sig-area" id="sig-area">
+        <canvas class="sig-canvas" id="sig-canvas"></canvas>
+        <span class="sig-ph" id="sig-ph">Assine aqui</span>
+        <button class="sig-clear" onclick="clearSig()">limpar</button>
+      </div>
+    </div>
+
+    <button class="btn-submit" onclick="submitCard()">Registar ficha</button>
+  </div>
+
+  <div class="success" id="success-screen" style="display:none">
+    <div class="success-mark">✓</div>
+    <div class="success-title">Ficha registada</div>
+    <div class="success-body" id="success-body"></div>
+    <button class="btn-new" onclick="resetForm()">Nova ficha</button>
+  </div>
+</div>
+
+<script>
+let nat='pt';
+document.getElementById('today-date').textContent=new Date().toLocaleDateString('pt-PT');
+
+const notes={
+  pt:'<strong>Português:</strong> registo simplificado — n.º de CC ou BI. Não é obrigatório boletim SIBA.',
+  eu:'<strong>Cidadão UE/EEE:</strong> obrigatório comunicar ao SIBA/AIMA no prazo de 3 dias úteis. BI nacional aceite.',
+  ext:'<strong>Extracomunitário:</strong> obrigatório passaporte válido e comunicação ao SIBA/AIMA em 3 dias úteis.'
+};
+function setNat(n){
+  nat=n;
+  ['pt','eu','ext'].forEach(x=>{
+    document.getElementById('btn-'+x).classList.toggle('active',x===n);
+  });
+  document.getElementById('nat-note').innerHTML=notes[n];
+  const isForeign=n!=='pt';
+  document.querySelectorAll('.foreign-only').forEach(el=>el.style.display=isForeign?'block':'none');
+  document.querySelectorAll('.pt-only').forEach(el=>el.style.display=isForeign?'none':'block');
+  if(n==='pt'){document.getElementById('pais-res').value='Portugal';}
+  else{if(document.getElementById('pais-res').value==='Portugal')document.getElementById('pais-res').value='';}
+}
+
+// Auto n.º noites
+['checkin','checkout'].forEach(id=>{
+  document.getElementById(id).addEventListener('change',calcNoites);
+});
+function calcNoites(){
+  const ci=document.getElementById('checkin').value;
+  const co=document.getElementById('checkout').value;
+  if(ci&&co){
+    const diff=(new Date(co)-new Date(ci))/(1000*60*60*24);
+    document.getElementById('nnoites').value=diff>0?diff+' noite'+(diff>1?'s':''):'—';
+  }
+}
+
+// Signature
+let drawing=false,ctx=null,hasSig=false;
+function initSig(){
+  const canvas=document.getElementById('sig-canvas');
+  const area=document.getElementById('sig-area');
+  canvas.width=area.offsetWidth||600;
+  canvas.height=90;
+  ctx=canvas.getContext('2d');
+  ctx.strokeStyle='#2C2C2A';ctx.lineWidth=1.5;ctx.lineCap='round';ctx.lineJoin='round';
+  function pos(e){
+    const r=canvas.getBoundingClientRect();
+    if(e.touches)return{x:e.touches[0].clientX-r.left,y:e.touches[0].clientY-r.top};
+    return{x:e.clientX-r.left,y:e.clientY-r.top};
+  }
+  canvas.addEventListener('mousedown',e=>{drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);document.getElementById('sig-ph').style.display='none';hasSig=true;});
+  canvas.addEventListener('mousemove',e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
+  canvas.addEventListener('mouseup',()=>drawing=false);
+  canvas.addEventListener('mouseleave',()=>drawing=false);
+  canvas.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);document.getElementById('sig-ph').style.display='none';hasSig=true;},{passive:false});
+  canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();},{passive:false});
+  canvas.addEventListener('touchend',()=>drawing=false);
+}
+function clearSig(){if(ctx){ctx.clearRect(0,0,9999,9999);document.getElementById('sig-ph').style.display='block';hasSig=false;}}
+
+function submitCard(){
+  const apelido=document.getElementById('apelido').value.trim();
+  const nome=document.getElementById('nome').value.trim();
+  const dnasc=document.getElementById('dnasc').value;
+  const sexo=document.getElementById('sexo').value;
+  const ckDecl=document.getElementById('ck-decl').checked;
+  if(!apelido||!nome||!dnasc||!sexo){alert('Preencha os campos obrigatórios assinalados com *.'); return;}
+  if(!ckDecl){alert('Confirme a declaração de veracidade dos dados.');return;}
+  if(!hasSig){alert('Por favor assine a ficha.');return;}
+  const ci=document.getElementById('checkin').value;
+  const co=document.getElementById('checkout').value;
+  if(!ci||!co){alert('Indique as datas de check-in e check-out.');return;}
+  const nomeCompleto=nome+' '+apelido;
+  document.getElementById('success-body').innerHTML=
+    `<strong>${nomeCompleto}</strong><br>`+
+    `Check-in: ${new Date(ci).toLocaleDateString('pt-PT')} &nbsp;|&nbsp; Check-out: ${new Date(co).toLocaleDateString('pt-PT')}<br><br>`+
+    (nat!=='pt'?'<span style="color:var(--color-text-success)">Dados prontos para comunicação SIBA/AIMA</span><br>':'')+
+    `Registado em ${new Date().toLocaleString('pt-PT')}`;
+  document.getElementById('form-body').style.display='none';
+  document.getElementById('success-screen').style.display='block';
+}
+function resetForm(){
+  document.getElementById('form-body').style.display='block';
+  document.getElementById('success-screen').style.display='none';
+  document.querySelectorAll('input:not([type=checkbox])').forEach(i=>{if(i.id!=='today-date')i.value='';});
+  document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);
+  document.getElementById('ck-decl').checked=false;
+  clearSig();
+  setNat('pt');
+}
+setTimeout(initSig,200);
+</script>
